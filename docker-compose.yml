@@ -1,0 +1,8 @@
+services:
+  hammertracker:
+    build: .
+    image: hammertracker:latest
+    container_name: hammertracker
+    ports:
+      - "8090:80"
+    restart: unless-stopped

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HammerTracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="app">
+  <h1><span class="hammer">Hammer</span>Tracker</h1>
+  <span class="tag">Pile of shame, paint rack &amp; scheme forge</span>
+  <span class="spacer"></span>
+  <span class="io">
+    <button class="btn small" id="exportBtn">Export backup</button>
+    <button class="btn small" id="importBtn">Import</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </span>
+</header>
+
+<nav class="tabs">
+  <button data-tab="collection" class="on">📦 Collection</button>
+  <button data-tab="paints">🎨 Paint Rack</button>
+  <button data-tab="wheel">🌈 Colour Wheel</button>
+  <button data-tab="deck">🃏 Deck of Many Colours</button>
+</nav>
+
+<!-- ── Collection ── -->
+<section class="tab on" id="tab-collection">
+  <h2>The Pile</h2>
+  <p class="sub">Track every kit from sprue to shelf pride.</p>
+
+  <div class="statbar">
+    <div class="stat"><div class="num" id="statUnits">0</div><div class="lbl">Units</div></div>
+    <div class="stat"><div class="num" id="statModels">0</div><div class="lbl">Models</div></div>
+    <div class="stat"><div class="num" id="statPainted">0</div><div class="lbl">Painted</div></div>
+    <div class="shame">
+      <div class="bar"><div class="fill" id="shameFill" style="width:0%"></div></div>
+      <div class="lbl" id="shameLbl"></div>
+    </div>
+  </div>
+
+  <div class="coltools">
+    <input type="search" id="miniSearch" placeholder="Search units or factions…">
+    <button class="btn primary" id="addMiniBtn">＋ Add unit</button>
+  </div>
+
+  <div class="board">
+    <div class="column" data-status="On Sprue">
+      <h3>On Sprue <span class="cnt">0</span></h3>
+      <div class="colbody"></div>
+    </div>
+    <div class="column" data-status="Built">
+      <h3>Built <span class="cnt">0</span></h3>
+      <div class="colbody"></div>
+    </div>
+    <div class="column" data-status="Painted">
+      <h3>Painted <span class="cnt">0</span></h3>
+      <div class="colbody"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Paints ── -->
+<section class="tab" id="tab-paints">
+  <h2>Paint Rack</h2>
+  <p class="sub">Tick what you own. The colour wheel and deck use this to suggest paints from <em>your</em> rack.</p>
+
+  <div class="painttools">
+    <input type="search" id="paintSearch" placeholder="Search paints…">
+    <label><input type="checkbox" id="ownedToggle"> Owned only</label>
+  </div>
+  <div class="brandtabs" id="brandTabs"></div>
+  <p class="ownedsummary" id="ownedSummary"></p>
+  <div class="paintgrid" id="paintGrid"></div>
+
+  <form class="addpaint" id="addPaintForm">
+    <strong>Missing one?</strong>
+    <select name="pbrand">
+      <option>Citadel</option><option>Vallejo</option><option>Army Painter</option>
+      <option>AK</option><option>ProAcryl</option>
+    </select>
+    <input type="text" name="pname" placeholder="Paint name" required>
+    <input type="color" name="pcolor" value="#888888" title="Swatch colour">
+    <button class="btn" type="submit">Add to rack</button>
+  </form>
+</section>
+
+<!-- ── Colour wheel ── -->
+<section class="tab" id="tab-wheel">
+  <h2>Colour Wheel</h2>
+  <p class="sub">Drag on the wheel to set your main colour, pick a harmony, and get a scheme matched to paints you actually own.</p>
+
+  <div class="wheelwrap">
+    <div class="wheelpane">
+      <canvas id="wheel" width="320" height="320"></canvas>
+      <div class="lightrow">
+        <span>Lightness</span>
+        <input type="range" id="lightness" min="10" max="90" value="45">
+      </div>
+      <div class="wheelactions">
+        <button class="btn" id="randomBase">🎲 Random base colour</button>
+        <button class="btn primary" id="saveScheme">Save scheme</button>
+      </div>
+    </div>
+    <div class="harmpane">
+      <div class="harmpick" id="harmPick"></div>
+      <div id="schemeOut"></div>
+    </div>
+  </div>
+
+  <div class="savedschemes">
+    <h2>Saved Schemes</h2>
+    <p class="sub">Schemes kept from the wheel and the deck.</p>
+    <div id="savedList"></div>
+  </div>
+</section>
+
+<!-- ── Deck ── -->
+<section class="tab" id="tab-deck">
+  <h2>Deck of Many Colours</h2>
+  <p class="sub deckintro">
+    A stand-in for Ninjon's Deck of Many Colours until the real cards cross the Atlantic:
+    draw a hand, take the colours as your scheme — first card is your primary (~60%),
+    second the secondary (~30%), the rest are accents. Lock cards you like and redraw the rest.
+    No take-backs; the deck has spoken.
+  </p>
+
+  <div class="deckcontrols">
+    <label>Cards:
+      <select id="drawCount">
+        <option>2</option><option selected>3</option><option>4</option><option>5</option>
+      </select>
+    </label>
+    <button class="btn primary" id="drawBtn">Draw from the deck</button>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="deckfoot" id="deckActions" style="display:none">
+    <button class="btn" id="saveDraw">Save this draw as a scheme</button>
+  </div>
+</section>
+
+<footer class="app">
+  Data lives in this browser (localStorage) — use <em>Export backup</em> to keep it safe.
+  Deck concept inspired by Ninjon's Deck of Many Colours. Paint swatches are approximations;
+  all paint names belong to their respective manufacturers.
+</footer>
+
+</div>
+
+<dialog id="miniDialog">
+  <h3 id="miniDialogTitle">Add to the pile</h3>
+  <form id="miniForm" method="dialog">
+    <input type="hidden" name="id">
+    <label>Unit / kit name
+      <input type="text" name="name" required placeholder="e.g. Intercessor Squad">
+    </label>
+    <label>Faction / army
+      <input type="text" name="faction" placeholder="e.g. Ultramarines">
+    </label>
+    <label>Number of models
+      <input type="number" name="qty" min="1" value="1">
+    </label>
+    <label>Points (optional)
+      <input type="number" name="points" min="0" placeholder="0">
+    </label>
+    <label>Status
+      <select name="status">
+        <option>On Sprue</option><option>Built</option><option>Painted</option>
+      </select>
+    </label>
+    <label>Notes
+      <textarea name="notes" rows="2" placeholder="Scheme, squad markings, wishful deadlines…"></textarea>
+    </label>
+    <div class="actions">
+      <button class="btn" type="button" id="miniCancel">Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="paints.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
